@@ -41,6 +41,14 @@ In openMSX both programs were tested with the ROMs of the AX350II, a Philips NMS
 Sony HB-F900 and a Japanese MSX2+, under MSX-DOS 1.03, and `RUS.COM` also under 1.L3.
 `RUS.BIN` has not been tried on a real machine yet. MSX1 has not been tested.
 
+## TODO
+
+- `RUS MY.FNT`: load another font from the disk (2048 bytes, KOI-8)
+- The font as editable text, to draw better letters. In SCREEN 0 only the left 6 of the 8
+  dots are visible.
+- ъ also on the `\` key, as on the Russian Yamaha (now it is only on `]`)
+- Try `RUS.BIN` on a real machine
+
 ## Files
 
 - `bin/RUS.COM`, `bin/RUS.BIN`: the compiled programs, ready to copy to a disk
