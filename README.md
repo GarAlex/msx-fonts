@@ -34,12 +34,12 @@ itself can do. On Japanese ones the Russian letters replace the kana.
 
 ## Status
 
-Version 0.1. `RUS.COM` works on a real Yamaha AX350II (Arabic) in MSX-DOS 1 with a Russian
-version of Logo.
+Version 0.1. Both programs work on a real Yamaha AX350II (Arabic): `RUS.COM` in MSX-DOS 1
+with a Russian version of Logo, and `RUS.BIN` in BASIC.
 
 In openMSX both programs were tested with the ROMs of the AX350II, a Philips NMS 8250, a
-Sony HB-F900 and a Japanese MSX2+, under MSX-DOS 1.03, and `RUS.COM` also under 1.L3.
-`RUS.BIN` has not been tried on a real machine yet. MSX1 has not been tested.
+Sony HB-F900 and a Japanese MSX2+, under MSX-DOS 1.03, and `RUS.COM` also under 1.L3. MSX1 has
+not been tested.
 
 ## TODO
 
@@ -47,7 +47,6 @@ Sony HB-F900 and a Japanese MSX2+, under MSX-DOS 1.03, and `RUS.COM` also under 
 - The font as editable text, to draw better letters. In SCREEN 0 only the left 6 of the 8
   dots are visible.
 - ъ also on the `\` key, as on the Russian Yamaha (now it is only on `]`)
-- Try `RUS.BIN` on a real machine
 
 ## Files
 
