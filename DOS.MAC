@@ -1,0 +1,101 @@
+; The MSX-DOS 1 part, for RUS.COM and FONT.COM. CHOOSE is different in each.
+;
+; COMMAND.COM needs the BDOS right above itself, so nothing fits between them.
+; Instead the top of memory is lowered and MSXDOS.SYS is started again, as the
+; boot sector does. It takes its place from DOSTOP, and Disk BASIC from BASTOP.
+
+	LD	A,(DOSVER)
+	OR	A
+	LD	DE,E_DOS
+	JP	NZ,PRINT
+	CALL	CHOOSE
+	CALL	FINDUS
+	JR	NZ,NEW
+	CALL	UPDATE
+	EI
+	LD	DE,E_DONE
+	JP	PRINT
+
+NEW:
+	LD	HL,DOSSYS
+	LD	BC,3F00h
+	CALL	READ
+	LD	DE,E_FILE
+	JP	Z,PRINT
+	LD	(SIZE),HL
+
+	DI
+	LD	SP,0F51Fh	;as in the boot sector
+	LD	A,(DOSTOP+1)
+	SUB	L_BLOCK/256
+	LD	(NEWH),A
+	CALL	INSTALL
+	LD	(DOSTOP),HL
+	LD	(BASTOP),HL
+	CALL	SHOW
+	XOR	A
+	LD	(DOSCOLD),A
+	LD	HL,MOVE
+	LD	DE,LOADER
+	LD	BC,L_MOVE
+	LDIR
+	LD	HL,BUFFER
+	LD	DE,100h
+	LD	BC,(SIZE)
+	JP	LOADER
+MOVE:
+	LDIR
+	CALL	ROMON		;MSXDOS.SYS starts with the disk ROM in page 1
+	EI
+	JP	100h
+L_MOVE	EQU	$-MOVE
+
+PRINT:
+	LD	C,9
+	CALL	BDOS
+	JP	0
+
+; Read a file to BUFFER. HL = drive and name, BC = the most bytes to read.
+; HL = bytes read, Z = none, or no such file
+READ:
+	PUSH	BC
+	LD	DE,FCB
+	LD	BC,12
+	LDIR
+	LD	H,D		;clear the rest of the FCB
+	LD	L,E
+	INC	DE
+	LD	(HL),B
+	LD	BC,L_FCB-13
+	LDIR
+	LD	DE,FCB
+	LD	C,0Fh		;open
+	CALL	BDOS
+	POP	HL
+	OR	A
+	JR	Z,RD1
+	XOR	A
+	RET
+RD1:
+	PUSH	HL
+	LD	DE,BUFFER
+	LD	C,1Ah
+	CALL	BDOS
+	LD	HL,1
+	LD	(FCB+14),HL	;record size
+	POP	HL
+	LD	DE,FCB
+	LD	C,27h
+	CALL	BDOS
+	LD	A,H
+	OR	L
+	RET
+
+DOSSYS:	DB	0,'MSXDOS  SYS'
+FCB:	DS	37
+L_FCB	EQU	$-FCB
+SIZE:	DW	0
+
+E_DOS:	DB	'This needs MSX-DOS 1',0Dh,0Ah,'$'
+E_FILE:	DB	'MSXDOS.SYS not found, put the MSX-DOS disk in',0Dh,0Ah,'$'
+E_DONE:	DB	'Font changed',0Dh,0Ah,'$'

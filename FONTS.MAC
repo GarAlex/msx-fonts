@@ -1,4 +1,4 @@
-; RUS.COM - the fonts in it, in this order. The build reads the names from here
+; FONT.COM - the fonts in it, in this order. The build reads the names from here
 ; and takes the fonts from fonts/NAME.FNT. The Russian one must be the first.
 
 NAMES:
@@ -12,14 +12,13 @@ NAMES:
 L_NAMES	EQU	($-NAMES)/8
 
 E_HELP:
-	DB	'Font not found',0Dh,0Ah
-	DB	'RUS         Russian, with keyboard',0Dh,0Ah
-	DB	'RUS font    one of these fonts:',0Dh,0Ah
-	DB	'  INT       International',0Dh,0Ah
-	DB	'  DIN       German, 0 with a dot',0Dh,0Ah
-	DB	'  JP        Japanese',0Dh,0Ah
-	DB	'  AR        Arabic, Sakhr',0Dh,0Ah
-	DB	'  BR        Brazilian, Gradiente',0Dh,0Ah
-	DB	'  HOTBIT    Brazilian, Sharp',0Dh,0Ah
-	DB	'RUS file    font from file.FNT',0Dh,0Ah
-	DB	'RUS file K  Russian keyboard too',0Dh,0Ah,'$'
+	DB	'FONT name    one of these fonts:',0Dh,0Ah
+	DB	'  RU         Russian, with keyboard',0Dh,0Ah
+	DB	'  INT        International',0Dh,0Ah
+	DB	'  DIN        German, 0 with a dot',0Dh,0Ah
+	DB	'  JP         Japanese',0Dh,0Ah
+	DB	'  AR         Arabic, Sakhr',0Dh,0Ah
+	DB	'  BR         Brazilian, Gradiente',0Dh,0Ah
+	DB	'  HOTBIT     Brazilian, Sharp',0Dh,0Ah
+	DB	'FONT file    font from file.FNT',0Dh,0Ah
+	DB	'FONT file K  Russian keyboard too',0Dh,0Ah,'$'

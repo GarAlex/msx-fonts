@@ -1,4 +1,4 @@
-; RUS - addresses of the system, and the block that stays in memory
+; Addresses of the system, and the block that stays in memory
 
 BDOS		EQU	5
 DOSTOP		EQU	0F34Bh	;MSX-DOS goes below this address

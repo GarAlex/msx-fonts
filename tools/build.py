@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build RUS.COM with all fonts, and a .BIN for BASIC for each font.
+"""Build RUS.COM (Russian only), FONT.COM with all fonts, and a .BIN for BASIC for each font.
 usage: M80=/path/to/M80.COM tools/build.py			all, into build/
        M80=/path/to/M80.COM tools/build.py MY.FNT MY.BIN [K]	your own font for BASIC. K: Russian keyboard too
 M80.COM is not included in this repository."""
@@ -30,13 +30,14 @@ def basic(code,fnt,keyboard):
 def write(out,b):
     os.makedirs(os.path.dirname(os.path.abspath(out)),exist_ok=True);open(out,'wb').write(b);print(os.path.relpath(out),len(b),'bytes')
 if __name__=='__main__':
-    code=assemble('RUSBIN.MAC')
+    code=assemble('BASIC.MAC')
     if len(sys.argv)>2:write(sys.argv[2],basic(code,font(sys.argv[1]),int(sys.argv[3:]==['K'])))
     else:
-        com=assemble('RUS.MAC')
-        if com[-BLOCK:]!=code[-BLOCK:]:sys.exit('the resident code of the two programs differs')
-        if 0x100+len(com)+2048>0x4000:sys.exit('RUS.COM is too long, see BUFFER')
+        rus=assemble('RUS.MAC');com=assemble('FONT.MAC')
+        if not com[-BLOCK:]==rus[-BLOCK:]==code[-BLOCK:]:sys.exit('the resident code of the programs differs')
+        if 0x100+len(com)+2048>0x4000:sys.exit('FONT.COM is too long, see BUFFER')
         names=[n.strip() for n in re.findall(r"^\tDB\t'(.{8})'$",open(os.path.join(top,'FONTS.MAC')).read(),re.M)]
         fonts={n:font(os.path.join(top,'fonts',n+'.FNT')) for n in names};print('fonts:',*names)
-        write(os.path.join(top,'build','RUS.COM'),com+b''.join(fonts.values()))
+        write(os.path.join(top,'build','RUS.COM'),rus+fonts['RU'])
+        write(os.path.join(top,'build','FONT.COM'),com+b''.join(fonts.values()))
         for n,f in fonts.items():write(os.path.join(top,'build',('RUS' if n=='RU' else n)+'.BIN'),basic(code,f,int(n=='RU')))

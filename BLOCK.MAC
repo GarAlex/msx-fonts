@@ -1,4 +1,4 @@
-; RUS - the 256 bytes of code that stay in memory. The font follows them.
+; The 256 bytes of code that stay in memory. The font follows them.
 ; Assembled for BASE. FIX in INSTALL.MAC lists the addresses to adjust.
 
 S	EQU	$

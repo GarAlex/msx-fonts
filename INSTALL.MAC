@@ -1,6 +1,6 @@
-; RUS - routines for both programs
+; Installation, for all programs
 
-; Z = RUS is already in memory. HL = its block
+; Z = already in memory. HL = its block
 FINDUS:
 	LD	HL,(CGPNT+1)
 	DEC	H

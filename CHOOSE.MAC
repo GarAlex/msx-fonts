@@ -1,10 +1,10 @@
-; RUS.COM - the parameters: RUS [font] [K]
+; FONT.COM - the parameters: FONT font [K]
 
 ; Puts the font at FONT and the keyboard flag into the block
 CHOOSE:
 	LD	A,(ARGS+1)
 	CP	' '
-	RET	Z		;the Russian one is there already
+	JP	Z,HELP
 	LD	A,(ARG2)
 	SUB	'K'
 	JR	Z,CH1
@@ -22,7 +22,7 @@ CH1:
 	CP	' '
 	JR	NZ,FROMFILE
 
-; One of the fonts in RUS.COM?
+; One of the fonts in FONT.COM?
 	LD	HL,NAMES
 	LD	BC,L_NAMES*256	;B = names left, C = number of the font
 CH2:
@@ -54,7 +54,7 @@ FROMFILE:
 	LD	HL,ARGS
 	LD	BC,L_FONT+8
 	CALL	READ
-	JP	Z,HELP
+	JP	Z,NOFILE
 	LD	DE,BUFFER	;made with BSAVE? Then skip the header
 	LD	A,H
 	CP	L_FONT/256
@@ -105,7 +105,7 @@ FOUND:
 	LD	BC,L_FONT
 	LDIR
 	RET
-RUSSIAN:
+RUSSIAN:			;it is at FONT already
 	INC	A
 	LD	(S+KBD-BASE),A
 	RET
@@ -113,9 +113,14 @@ RUSSIAN:
 NOFONT:
 	LD	DE,E_SIZE
 	JP	PRINT
+NOFILE:
+	LD	DE,E_NONE
+	LD	C,9
+	CALL	BDOS
 HELP:
 	LD	DE,E_HELP
 	JP	PRINT
 
 FNT:	DB	'FNT'
+E_NONE:	DB	'Font not found',0Dh,0Ah,'$'
 E_SIZE:	DB	'A font file has 2048 bytes',0Dh,0Ah,'$'

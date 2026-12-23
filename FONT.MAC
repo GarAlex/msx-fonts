@@ -1,0 +1,18 @@
+; FONT.COM - fonts of other countries, or from a file, for MSX-DOS 1 programs and
+; BASIC. Works like RUS.COM, see there.
+;
+; The fonts of FONTS.MAC follow this program, the Russian one first, so it is
+; already where the font to install belongs.
+
+	INCLUDE	DEFS.MAC
+
+	.z80
+	.phase	100h
+
+	INCLUDE	DOS.MAC
+	INCLUDE	INSTALL.MAC
+	INCLUDE	CHOOSE.MAC
+	INCLUDE	FONTS.MAC
+	INCLUDE	BLOCK.MAC
+
+	END

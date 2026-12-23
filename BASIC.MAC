@@ -1,4 +1,4 @@
-; RUS.BIN - Cyrillic (KOI-8) font and keyboard, or another font, for BASIC:
+; RUS.BIN and the other .BIN files - a font for BASIC, RUS.BIN with the keyboard:
 ; BLOAD"RUS.BIN",R. The build puts the font behind this program, one file per font.
 
 	INCLUDE	DEFS.MAC

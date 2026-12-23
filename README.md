@@ -1,40 +1,45 @@
-# RUS: Cyrillic and other fonts for MSX
+# MSX fonts: Cyrillic and other fonts for MSX
 
 Russian (KOI-8) letters and a Russian keyboard for MSX machines whose ROM has other
-letters, such as Arabic or Japanese ones. It can also load the fonts of other countries,
-or your own font from a file. No ROM is changed.
+letters, such as Arabic or Japanese ones. Also the fonts of other countries, or your own
+font from a file. No ROM is changed.
 
-- **`RUS.COM`**: run it once in MSX-DOS 1. It works in MSX-DOS, in the programs you
-  start and, if you then type `BASIC`, in BASIC too, until the next reset. It can be
-  started from `AUTOEXEC.BAT`.
-- **`RUS.BIN`**: for BASIC only: `BLOAD"RUS.BIN",R`, also from a program, which then goes
-  on. Like `CLEAR`, it erases the variables, but only the first time.
+- **`RUS.COM`**, 3 KB: only Russian, font and keyboard. Run it once in MSX-DOS 1. It works
+  in MSX-DOS, in the programs you start and, if you then type `BASIC`, in BASIC too, until
+  the next reset. It can be started from `AUTOEXEC.BAT`.
+- **`FONT.COM`**, 16 KB: the full version, used in the same way. It has all the fonts below
+  and loads font files.
+- **`RUS.BIN`** and other `.BIN` files: for BASIC only, one font each: `BLOAD"RUS.BIN",R`,
+  also from a program, which then goes on. Like `CLEAR`, it erases the variables, but only
+  the first time.
+
+## Russian keyboard
 
 The CODE key (KANA on Japanese machines) switches between Latin and Russian. The letters
 are placed as on a PC keyboard: Q W E R T Y gives й ц у к е н. CAPS and SHIFT work. There
 is no ё. Code FF, where KOI-8 has capital Ъ, is a solid block, as in the Yamaha: the BIOS
 uses it for the cursor.
 
-## Other fonts
+## Fonts
 
-| Command | Font | In BASIC |
+| MSX-DOS | Font | BASIC |
 |---|---|---|
-| `RUS` | Russian, with the Russian keyboard | `RUS.BIN` |
-| `RUS INT` | International | `INT.BIN` |
-| `RUS DIN` | German: International, but 0 with a dot | `DIN.BIN` |
-| `RUS JP` | Japanese | `JP.BIN` |
-| `RUS AR` | Arabic (Sakhr AX-170) | `AR.BIN` |
-| `RUS BR` | Brazilian (Gradiente) | `BR.BIN` |
-| `RUS HOTBIT` | Brazilian (Sharp/Epcom Hotbit, version 1.2) | `HOTBIT.BIN` |
-| `RUS MY` | your own font, from `MY.FNT` | see below |
+| `RUS` or `FONT RU` | Russian, with the Russian keyboard | `RUS.BIN` |
+| `FONT INT` | International | `INT.BIN` |
+| `FONT DIN` | German: International, but 0 with a dot | `DIN.BIN` |
+| `FONT JP` | Japanese | `JP.BIN` |
+| `FONT AR` | Arabic (Sakhr AX-170) | `AR.BIN` |
+| `FONT BR` | Brazilian (Gradiente) | `BR.BIN` |
+| `FONT HOTBIT` | Brazilian (Sharp/Epcom Hotbit, version 1.2) | `HOTBIT.BIN` |
+| `FONT MY` | your own font, from `MY.FNT` | see below |
 
-- `RUS ?` shows this list.
+- `FONT` alone shows this list.
 - A font file has 2048 bytes: 256 characters, 8 bytes each. A file made with `BSAVE` works
-  too. Give the full name if it does not end in `.FNT`: `RUS B:MY.DAT`.
+  too. Give the full name if it does not end in `.FNT`: `FONT B:MY.DAT`.
 - Only the Russian font comes with the Russian keyboard. For another KOI-8 font add `K`:
-  `RUS MY K`.
-- Started again, `RUS` changes the font at once, without a restart. The `.BIN` files do
-  the same in BASIC.
+  `FONT MY K`.
+- Started again, `RUS` and `FONT` change the font at once, without a restart. The `.BIN`
+  files do the same in BASIC.
 - For BASIC, `tools/build.py MY.FNT MY.BIN` makes a `.BIN` from your own font; with `K` at
   the end the Russian keyboard is on.
 
@@ -44,9 +49,9 @@ joined or written from right to left. On an Arabic machine, use its own ROM for 
 ## How it works
 
 The BIOS copies its letters to video memory from an address kept in RAM (CGPNT, F91Fh).
-RUS points it to its own font. `RUS.COM` lowers the top of memory, puts 256 bytes of code
-and the chosen 2 KB font there, and starts `MSXDOS.SYS` again below it, so that file must be on
-the current drive. `RUS.BIN` does what `CLEAR n,address` does.
+These programs point it to their own font. `RUS.COM` and `FONT.COM` lower the top of memory, put 256 bytes of code
+and the chosen 2 KB font there, and start `MSXDOS.SYS` again below it, so that file must be on
+the current drive. A `.BIN` does what `CLEAR n,address` does.
 
 On Arabic machines it also switches off the Arabic text handling of the ROM, as the ROM
 itself can do. On Japanese ones the Russian letters replace the kana.
@@ -61,7 +66,7 @@ itself can do. On Japanese ones the Russian letters replace the kana.
 
 ## Status
 
-Version 0.2 adds the other fonts and font files. It has been tested in openMSX only, with
+Version 0.2 adds the other fonts, font files and `FONT.COM`. It has been tested in openMSX only, with
 the ROMs of the machines below, under MSX-DOS 1.03.
 
 Version 0.1, Russian only: both programs work on a real Yamaha AX350II (Arabic), `RUS.COM`
@@ -73,7 +78,7 @@ not been tested.
 
 ## TODO
 
-- The keyboards of the other countries. Then this repository gets a more general name.
+- The keyboards of the other countries
 - The Thai and Korean fonts
 - The font as editable text, to draw better letters. In SCREEN 0 only the left 6 of the 8
   dots are visible.
@@ -81,15 +86,16 @@ not been tested.
 
 ## Files
 
-- `bin/`: the compiled programs, ready to copy to a disk. `RUS.COM` has all fonts in it.
+- `bin/`: the compiled programs, ready to copy to a disk
 - `fonts/`: the fonts, 256 characters, 8 bytes each
-- `RUS.MAC`, `CHOOSE.MAC`, `FONTS.MAC`: the source of `RUS.COM`, Z80 assembly for M80: the
-  program, its parameters, and the list of fonts in it
-- `RUSBIN.MAC`: the source of the `.BIN` files
-- `INSTALL.MAC`, `BLOCK.MAC`, `DEFS.MAC`: used by both: installation, the code that stays in
+- `RUS.MAC`: the source of `RUS.COM`, Z80 assembly for M80
+- `FONT.MAC`, `CHOOSE.MAC`, `FONTS.MAC`: `FONT.COM`, its parameters, and the list of fonts
+- `BASIC.MAC`: the `.BIN` files
+- `DOS.MAC`: the MSX-DOS part of both `.COM` programs
+- `INSTALL.MAC`, `BLOCK.MAC`, `DEFS.MAC`: used by all: installation, the code that stays in
   memory, and addresses
 - `tools/build.py`: `M80=/path/to/M80.COM tools/build.py` makes all programs in `build/`. To
-  add a font to `RUS.COM`, put it into `fonts/` and its name into `FONTS.MAC`.
+  add a font to `FONT.COM`, put it into `fonts/` and its name into `FONTS.MAC`.
 
 ## Where the fonts come from
 
