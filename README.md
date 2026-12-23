@@ -29,7 +29,7 @@ itself can do. On Japanese ones the Russian letters replace the kana.
 - MSX-DOS 2 is not supported.
 - Programs with their own font, or with another Russian encoding, do not change.
 - Programs and BASIC get about 2.5 to 3 KB less memory.
-- With [Double Computer](https://github.com/GarAlex/double_computer) it works in any
+- With Double Computer it works in any
   order. Started after `DC` or `DCV`, it changes only the computer it is started on.
 
 ## Status
