@@ -1,152 +1,40 @@
-; RUS - Cyrillic (KOI-8) font and keyboard for MSX-DOS 1 programs and BASIC.
+; RUS.COM - Cyrillic (KOI-8) font and keyboard, or another font, for MSX-DOS 1
+; programs and BASIC.
 ;
 ; Stays in memory above MSX-DOS: 256 bytes of code, then the 2 KB font. The
-; font follows this program in RUS.COM. The BIOS reads the font through CGPNT,
-; so no ROM is changed. CODE (KANA) switches between Latin and Russian.
+; BIOS reads the font through CGPNT, so no ROM is changed. CODE (KANA) switches
+; between Latin and Russian.
 ;
 ; COMMAND.COM needs the BDOS right above itself, so nothing fits between them.
 ; Instead the top of memory is lowered and MSXDOS.SYS is started again, as the
 ; boot sector does. It takes its place from DOSTOP, and Disk BASIC from BASTOP.
-
 ;
-; BIN = 0: RUS.COM. BIN = 1: RUS.BIN, for BLOAD"RUS.BIN",R in BASIC.
+; The fonts of FONTS.MAC follow this program in RUS.COM, the Russian one first,
+; so it is already where the font to install belongs.
 
-BIN		EQU	0
-
-BDOS		EQU	5
-DOSTOP		EQU	0F34Bh	;MSX-DOS goes below this address
-BASTOP		EQU	0F349h	;Disk BASIC starts with HIMEM = this
-DOSCOLD		EQU	0F340h	;0 = MSX-DOS starts for the first time
-ROMON		EQU	0F368h	;disk ROM in page 1
-LOADER		EQU	0C000h
-BUFFER		EQU	4000h	;MSXDOS.SYS is read here
-DOSVER		EQU	0F313h	;0 = MSX-DOS 1
-CGPNT		EQU	0F91Fh	;slot and address of the font
-KEY_HOOK	EQU	0FDCCh	;H.KEYC
-PUTPNT		EQU	0F3F8h
-GETPNT		EQU	0F3FAh
-KEYBUF		EQU	0FBF0h
-KEYEND		EQU	0FC18h
-NEWKEY6		EQU	0FBEBh	;bits 0-2: SHIFT, CTRL, GRAPH, 0 = pressed
-CAPST		EQU	0FCABh
-HIMEM		EQU	0FC4Ah
-EXPTBL		EQU	0FCC1h
-STREND		EQU	0F6C6h	;end of the BASIC program and variables
-MEMSIZ		EQU	0F672h
-STKTOP		EQU	0F674h
-TEMP		EQU	0F6A7h
-MAXFIL		EQU	0F85Fh
-CLEARC		EQU	62A1h	;BASIC, the same in all versions: CLEAR,
-FILES		EQU	7E6Bh	; set up the file buffers for A files,
-NEWSTT		EQU	4601h	; go on with the statement at HL
-NOMEM		EQU	6275h	; Out of memory
-RG4SAV		EQU	0F3E3h	;font address in VRAM / 800h
-SSLOT		EQU	0FFFFh
-CALSLT		EQU	001Ch
-LDIRVM		EQU	005Ch
-L_BLOCK		EQU	900h
-BASE		EQU	8000h	;the block is assembled for this address
+	INCLUDE	DEFS.MAC
 
 	.z80
-
-	IF	BIN
-	.phase	0A000h
-	ELSE
 	.phase	100h
+
 	LD	A,(DOSVER)
 	OR	A
 	LD	DE,E_DOS
-	JP	NZ,FAIL
-	ENDIF
-	LD	HL,(CGPNT+1)	;already here?
-	DEC	H
-	LD	L,MARK-BASE
-	LD	DE,S+MARK-BASE
-	LD	B,4
-TW1:
-	LD	A,(DE)
-	CP	(HL)
+	JP	NZ,PRINT
+	CALL	CHOOSE
+	CALL	FINDUS
 	JR	NZ,NEW
-	INC	HL
-	INC	DE
-	DJNZ	TW1
-	IF	BIN
-	RET
-	ELSE
-	LD	DE,E_TWICE
-	JP	FAIL
-	ENDIF
+	CALL	UPDATE
+	EI
+	LD	DE,E_DONE
+	JP	PRINT
 
-	IF	BIN
-; Do what CLEAR n,address does. BLOAD has left the text pointer on the stack.
 NEW:
-	POP	DE
-	POP	HL
-	LD	(TEXT),HL
-	LD	A,(HIMEM+1)
-	LD	B,A
-	LD	A,(DOSTOP+1)	;without a disk there is nothing here
-	CP	0C0h
-	JR	C,LOWEST
-	LD	(DISK),A
-	CP	B
-	JR	NC,LOWEST
-	LD	B,A
-LOWEST:
-	LD	A,B
-	SUB	L_BLOCK/256
-	LD	(NEWH),A
-	LD	D,A
-	LD	E,0
-	LD	HL,(HIMEM)
-	OR	A
-	SBC	HL,DE
-	LD	B,H		;BC = how much lower
-	LD	C,L
-	LD	HL,(MEMSIZ)
-	OR	A
-	SBC	HL,BC
-	LD	DE,(STREND)
-	LD	A,H
-	SUB	D
-	JP	C,NOMEM
-	CP	4
-	JP	C,NOMEM
-	LD	(MEMSIZ),HL
-	LD	HL,(STKTOP)
-	OR	A
-	SBC	HL,BC
-	LD	(STKTOP),HL
-	LD	A,(NEWH)
-	LD	H,A
-	LD	L,0
-	LD	(HIMEM),HL
-	LD	HL,(TEXT)
-	CALL	CLEARC
-	LD	A,(MAXFIL)
-	CALL	FILES
-	DI
-	ELSE
-NEW:
-	LD	DE,FCB
-	LD	C,0Fh		;open
-	CALL	BDOS
-	OR	A
+	LD	HL,DOSSYS
+	LD	BC,3F00h
+	CALL	READ
 	LD	DE,E_FILE
-	JP	NZ,FAIL
-	LD	DE,BUFFER
-	LD	C,1Ah
-	CALL	BDOS
-	LD	HL,1
-	LD	(FCB+14),HL	;record size
-	LD	DE,FCB
-	LD	HL,3F00h
-	LD	C,27h
-	CALL	BDOS
-	LD	A,H
-	OR	L
-	LD	DE,E_FILE
-	JP	Z,FAIL
+	JP	Z,PRINT
 	LD	(SIZE),HL
 
 	DI
@@ -154,98 +42,10 @@ NEW:
 	LD	A,(DOSTOP+1)
 	SUB	L_BLOCK/256
 	LD	(NEWH),A
-	ENDIF
-
-; Slot of the page 3 RAM
-	IN	A,(0A8h)
-	RLCA
-	RLCA
-	AND	3
-	LD	C,A
-	LD	B,0
-	LD	HL,EXPTBL
-	ADD	HL,BC
-	LD	A,(HL)
-	AND	80h
-	JR	Z,SL1
-	LD	A,(SSLOT)
-	CPL
-	RRCA
-	RRCA
-	RRCA
-	RRCA
-	AND	0Ch
-	OR	80h
-SL1:
-	OR	C
-	LD	(SLOT),A
-
-	LD	HL,FIX		;adjust the high bytes of the addresses
-	LD	A,(NEWH)
-	SUB	BASE/256
-	LD	C,A
-	LD	B,L_FIX
-RE1:
-	LD	E,(HL)
-	INC	HL
-	PUSH	HL
-	LD	HL,S
-	LD	D,0
-	ADD	HL,DE
-	LD	A,(HL)
-	ADD	A,C
-	LD	(HL),A
-	POP	HL
-	DJNZ	RE1
-
-	CALL	ARABIC
-	LD	HL,KEY_HOOK
-	LD	DE,S+OLDKEY-BASE
-	LD	BC,5
-	LDIR
-	LD	HL,S
-	LD	A,(NEWH)
-	LD	D,A
-	LD	E,0
-	LD	BC,L_BLOCK
-	LDIR
-
-	LD	H,A
-	LD	L,KEY-BASE
-	LD	(KEY_HOOK+1),HL
-	LD	A,0C3h
-	LD	(KEY_HOOK),A
-	LD	L,0
-	LD	(HIMEM),HL
-	IF	BIN
-	LD	A,(DISK)
-	OR	A
-	JR	Z,NODISK
-	ENDIF
+	CALL	INSTALL
 	LD	(DOSTOP),HL
 	LD	(BASTOP),HL
-NODISK:
-	INC	H
-	LD	(CGPNT+1),HL
-	LD	A,(SLOT)
-	LD	(CGPNT),A
-	LD	A,(RG4SAV)	;show the font now
-	AND	3Fh
-	RLCA
-	RLCA
-	RLCA
-	LD	D,A
-	LD	E,0
-	LD	BC,800h
-	LD	IX,LDIRVM
-	LD	IY,(EXPTBL-1)
-	CALL	CALSLT
-
-	IF	BIN
-	EI
-	LD	HL,(TEMP)
-	JP	NEWSTT
-	ELSE
+	CALL	SHOW
 	XOR	A
 	LD	(DOSCOLD),A
 	LD	HL,MOVE
@@ -263,165 +63,60 @@ MOVE:
 	JP	100h
 L_MOVE	EQU	$-MOVE
 
-FAIL:
-	EI
 PRINT:
 	LD	C,9
 	CALL	BDOS
 	JP	0
-	ENDIF
 
-; Arabic machines: their ROM joins and mirrors the letters with codes above 80h.
-; Switch it off as the ROM itself does: put RET into its hooks.
-ARABIC:
-	LD	A,(0FDA4h)
-	CP	0F7h
-	RET	NZ
-	LD	HL,(0FDA5h)
-	LD	A,(0FDDBh)
-	CP	0F7h
-	RET	NZ
-	LD	A,(0FDDCh)
-	CP	L
-	RET	NZ
-	LD	C,A
-	LD	HL,HOOKS
-	LD	B,L_HOOKS
-AR1:
-	LD	E,(HL)
-	INC	HL
-	LD	D,(HL)
-	INC	HL
-	LD	A,(DE)
-	CP	0F7h
-	JR	NZ,AR2
+; Read a file to BUFFER. HL = drive and name, BC = the most bytes to read.
+; HL = bytes read, Z = none, or no such file
+READ:
+	PUSH	BC
+	LD	DE,FCB
+	LD	BC,12
+	LDIR
+	LD	H,D		;clear the rest of the FCB
+	LD	L,E
 	INC	DE
-	LD	A,(DE)
-	DEC	DE
-	CP	C
-	JR	NZ,AR2
-	LD	A,0C9h
-	LD	(DE),A
-AR2:
-	DJNZ	AR1
+	LD	(HL),B
+	LD	BC,L_FCB-13
+	LDIR
+	LD	DE,FCB
+	LD	C,0Fh		;open
+	CALL	BDOS
+	POP	HL
+	OR	A
+	JR	Z,RD1
 	XOR	A
-	LD	(0F418h),A
 	RET
-HOOKS:	DW	0FDA4h,0FDE5h,0FDDBh,0FDE0h,0FDA9h,0FFB6h,0FF07h,0FDCCh,0FDC7h,0FF02h
-L_HOOKS	EQU	($-HOOKS)/2
+RD1:
+	PUSH	HL
+	LD	DE,BUFFER
+	LD	C,1Ah
+	CALL	BDOS
+	LD	HL,1
+	LD	(FCB+14),HL	;record size
+	POP	HL
+	LD	DE,FCB
+	LD	C,27h
+	CALL	BDOS
+	LD	A,H
+	OR	L
+	RET
 
-	IF	BIN
-TEXT:	DW	0
-DISK:	DB	0
-	ELSE
-FCB:	DB	0,'MSXDOS  SYS'
-	DS	25
+	INCLUDE	CHOOSE.MAC
+	INCLUDE	INSTALL.MAC
+
+DOSSYS:	DB	0,'MSXDOS  SYS'
+FCB:	DS	37
+L_FCB	EQU	$-FCB
 SIZE:	DW	0
-	ENDIF
-NEWH:	DB	0
-SLOT:	DB	0
 
-; Low bytes of the places in the block that hold a high address byte
-FIX:	DB	F1+2-BASE,F2+2-BASE,F3+2-BASE
-L_FIX	EQU	$-FIX
-
-	IF	BIN EQ 0
 E_DOS:	DB	'This needs MSX-DOS 1',0Dh,0Ah,'$'
 E_FILE:	DB	'MSXDOS.SYS not found, put the MSX-DOS disk in',0Dh,0Ah,'$'
-E_TWICE:
-	DB	'KOI-8 is on. CODE or KANA: Latin / Russian',0Dh,0Ah,'$'
-	ENDIF
+E_DONE:	DB	'Font changed',0Dh,0Ah,'$'
 
-S	EQU	$
-
-	.dephase
-	.phase	BASE
-
-MARK:	DB	'RUS1'
-
-; A = key number, from the interrupt routine
-KEY:
-	PUSH	HL
-	PUSH	BC
-	LD	C,A
-	CP	52		;CODE
-F1:	LD	A,(LANG)
-	JR	Z,SWITCH
-	OR	A
-	JR	Z,PASS
-	LD	A,(NEWKEY6)
-	LD	B,A
-	AND	6		;CTRL or GRAPH pressed?
-	CP	6
-	JR	NZ,PASS
-	LD	A,C
-	SUB	13
-	CP	L_TAB
-	JR	NC,PASS
-F2:	LD	HL,TAB
-	ADD	A,L
-	LD	L,A
-	LD	A,(HL)
-	OR	A
-	JR	Z,PASS
-	LD	C,A
-	LD	A,(CAPST)
-	OR	A
-	LD	A,B
-	JR	Z,NOCAPS
-	CPL
-NOCAPS:
-	RRCA
-	LD	A,C
-	JR	C,SMALL
-	ADD	A,20h		;KOI-8: capitals follow small letters
-SMALL:
-	LD	HL,(PUTPNT)
-	LD	(HL),A
-	INC	HL
-	LD	A,L
-	CP	KEYEND AND 0FFh
-	JR	NZ,NOWRAP
-	LD	HL,KEYBUF
-NOWRAP:
-	LD	A,(GETPNT)
-	CP	L
-	JR	Z,DONE		;full
-	LD	(PUTPNT),HL
-DONE:
-	POP	BC
-	POP	HL
-	LD	A,49		;the BIOS ignores this one
-	RET
-SWITCH:
-	CPL
-F3:	LD	(LANG),A
-	LD	A,15		;KANA lamp
-	OUT	(0A0h),A
-	IN	A,(0A2h)
-	XOR	80h
-	OUT	(0A1h),A
-	JR	DONE
-PASS:
-	LD	A,C
-	POP	BC
-	POP	HL
-OLDKEY:
-	DS	5,0C9h
-
-LANG:	DB	0
-
-; Keys 13-47 by place, like a PC keyboard:  [ ] ; ' ` , . / (dead) A-Z
-TAB:	DB	0C8h,0DFh,0D6h,0DCh,0,0C2h,0C0h,0,0
-	DB	0C6h,0C9h,0D3h,0D7h,0D5h,0C1h,0D0h,0D2h,0DBh,0CFh,0CCh,0C4h,0D8h
-	DB	0D4h,0DDh,0DAh,0CAh,0CBh,0D9h,0C5h,0C7h,0CDh,0C3h,0DEh,0CEh,0D1h
-L_TAB	EQU	$-TAB
-
-	IF	$ GT BASE+100h
-	.ERROR TOO LONG
-	ENDIF
-	DS	BASE+100h-$
-
-	.dephase
+	INCLUDE	FONTS.MAC
+	INCLUDE	BLOCK.MAC
 
 	END

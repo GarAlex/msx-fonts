@@ -1,0 +1,39 @@
+; RUS - addresses of the system, and the block that stays in memory
+
+BDOS		EQU	5
+DOSTOP		EQU	0F34Bh	;MSX-DOS goes below this address
+BASTOP		EQU	0F349h	;Disk BASIC starts with HIMEM = this
+DOSCOLD		EQU	0F340h	;0 = MSX-DOS starts for the first time
+ROMON		EQU	0F368h	;disk ROM in page 1
+LOADER		EQU	0C000h
+BUFFER		EQU	4000h	;MSXDOS.SYS is read here
+DOSVER		EQU	0F313h	;0 = MSX-DOS 1
+CGPNT		EQU	0F91Fh	;slot and address of the font
+KEY_HOOK	EQU	0FDCCh	;H.KEYC
+PUTPNT		EQU	0F3F8h
+GETPNT		EQU	0F3FAh
+KEYBUF		EQU	0FBF0h
+KEYEND		EQU	0FC18h
+NEWKEY6		EQU	0FBEBh	;bits 0-2: SHIFT, CTRL, GRAPH, 0 = pressed
+CAPST		EQU	0FCABh
+HIMEM		EQU	0FC4Ah
+EXPTBL		EQU	0FCC1h
+STREND		EQU	0F6C6h	;end of the BASIC program and variables
+MEMSIZ		EQU	0F672h
+STKTOP		EQU	0F674h
+TEMP		EQU	0F6A7h
+MAXFIL		EQU	0F85Fh
+CLEARC		EQU	62A1h	;BASIC, the same in all versions: CLEAR,
+FILES		EQU	7E6Bh	; set up the file buffers for A files,
+NEWSTT		EQU	4601h	; go on with the statement at HL
+NOMEM		EQU	6275h	; Out of memory
+RG4SAV		EQU	0F3E3h	;font address in VRAM / 800h
+SSLOT		EQU	0FFFFh
+CALSLT		EQU	001Ch
+LDIRVM		EQU	005Ch
+ARGS		EQU	005Ch		;MSX-DOS: first parameter as a file name
+ARG2		EQU	006Dh		;second one
+SCRMOD		EQU	0FCAFh
+L_FONT		EQU	800h
+L_BLOCK		EQU	900h		;code and font
+BASE		EQU	8000h	;the block is assembled for this address

@@ -1,0 +1,81 @@
+; RUS.BIN - Cyrillic (KOI-8) font and keyboard, or another font, for BASIC:
+; BLOAD"RUS.BIN",R. The build puts the font behind this program, one file per font.
+
+	INCLUDE	DEFS.MAC
+
+	.z80
+	.phase	0A000h
+
+	CALL	FINDUS
+	JR	NZ,NEW
+	CALL	UPDATE
+	EI
+	RET
+
+; Do what CLEAR n,address does. BLOAD has left the text pointer on the stack.
+NEW:
+	POP	DE
+	POP	HL
+	LD	(TEXT),HL
+	LD	A,(HIMEM+1)
+	LD	B,A
+	LD	A,(DOSTOP+1)	;without a disk there is nothing here
+	CP	0C0h
+	JR	C,LOWEST
+	LD	(DISK),A
+	CP	B
+	JR	NC,LOWEST
+	LD	B,A
+LOWEST:
+	LD	A,B
+	SUB	L_BLOCK/256
+	LD	(NEWH),A
+	LD	D,A
+	LD	E,0
+	LD	HL,(HIMEM)
+	OR	A
+	SBC	HL,DE
+	LD	B,H		;BC = how much lower
+	LD	C,L
+	LD	HL,(MEMSIZ)
+	OR	A
+	SBC	HL,BC
+	LD	DE,(STREND)
+	LD	A,H
+	SUB	D
+	JP	C,NOMEM
+	CP	4
+	JP	C,NOMEM
+	LD	(MEMSIZ),HL
+	LD	HL,(STKTOP)
+	OR	A
+	SBC	HL,BC
+	LD	(STKTOP),HL
+	LD	A,(NEWH)
+	LD	H,A
+	LD	L,0
+	LD	(HIMEM),HL
+	LD	HL,(TEXT)
+	CALL	CLEARC
+	LD	A,(MAXFIL)
+	CALL	FILES
+	DI
+	CALL	INSTALL
+	LD	A,(DISK)
+	OR	A
+	JR	Z,NODISK
+	LD	(DOSTOP),HL
+	LD	(BASTOP),HL
+NODISK:
+	CALL	SHOW
+	EI
+	LD	HL,(TEMP)
+	JP	NEWSTT
+
+TEXT:	DW	0
+DISK:	DB	0
+
+	INCLUDE	INSTALL.MAC
+	INCLUDE	BLOCK.MAC
+
+	END

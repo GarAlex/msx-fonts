@@ -1,0 +1,176 @@
+; RUS - routines for both programs
+
+; Z = RUS is already in memory. HL = its block
+FINDUS:
+	LD	HL,(CGPNT+1)
+	DEC	H
+	LD	L,MARK-BASE
+	LD	DE,S+MARK-BASE
+	LD	B,4
+FI1:
+	LD	A,(DE)
+	CP	(HL)
+	RET	NZ
+	INC	HL
+	INC	DE
+	DJNZ	FI1
+	LD	L,0
+	RET
+
+; Already in memory: HL = the block. Change its font and keyboard
+UPDATE:
+	DI
+	LD	A,(S+KBD-BASE)
+	LD	L,KBD-BASE
+	LD	(HL),A
+	LD	L,LANG-BASE
+	LD	A,(HL)
+	LD	(HL),0		;back to Latin
+	OR	A
+	JR	Z,UP1
+	LD	A,15		;KANA lamp
+	OUT	(0A0h),A
+	IN	A,(0A2h)
+	XOR	80h
+	OUT	(0A1h),A
+UP1:
+	INC	H
+	LD	L,0
+	EX	DE,HL
+	LD	HL,FONT
+	LD	BC,L_FONT
+	LDIR
+
+; Copy the font to video memory, if the screen shows text
+SHOW:
+	LD	A,(SCRMOD)
+	CP	2
+	RET	NC
+	LD	A,(RG4SAV)
+	AND	3Fh
+	RLCA
+	RLCA
+	RLCA
+	LD	D,A
+	LD	E,0
+	LD	HL,(CGPNT+1)
+	LD	BC,L_FONT
+	LD	IX,LDIRVM
+	LD	IY,(EXPTBL-1)
+	JP	CALSLT
+
+; Put the block at NEWH*256, in the RAM of page 3. HL = its address on return
+INSTALL:
+; Slot of the page 3 RAM
+	IN	A,(0A8h)
+	RLCA
+	RLCA
+	AND	3
+	LD	C,A
+	LD	B,0
+	LD	HL,EXPTBL
+	ADD	HL,BC
+	LD	A,(HL)
+	AND	80h
+	JR	Z,SL1
+	LD	A,(SSLOT)
+	CPL
+	RRCA
+	RRCA
+	RRCA
+	RRCA
+	AND	0Ch
+	OR	80h
+SL1:
+	OR	C
+	LD	(SLOT),A
+
+	LD	HL,FIX		;adjust the high bytes of the addresses
+	LD	A,(NEWH)
+	SUB	BASE/256
+	LD	C,A
+	LD	B,L_FIX
+RE1:
+	LD	E,(HL)
+	INC	HL
+	PUSH	HL
+	LD	HL,S
+	LD	D,0
+	ADD	HL,DE
+	LD	A,(HL)
+	ADD	A,C
+	LD	(HL),A
+	POP	HL
+	DJNZ	RE1
+
+	CALL	ARABIC
+	LD	HL,KEY_HOOK
+	LD	DE,S+OLDKEY-BASE
+	LD	BC,5
+	LDIR
+	LD	HL,S
+	LD	A,(NEWH)
+	LD	D,A
+	LD	E,0
+	LD	BC,L_BLOCK
+	LDIR
+
+	LD	H,A
+	LD	L,KEY-BASE
+	LD	(KEY_HOOK+1),HL
+	LD	A,0C3h
+	LD	(KEY_HOOK),A
+	LD	L,0
+	LD	(HIMEM),HL
+	INC	H
+	LD	(CGPNT+1),HL
+	LD	A,(SLOT)
+	LD	(CGPNT),A
+	DEC	H
+	RET
+
+; Arabic machines: their ROM joins and mirrors the letters with codes above 80h.
+; Switch it off as the ROM itself does: put RET into its hooks.
+ARABIC:
+	LD	A,(0FDA4h)
+	CP	0F7h
+	RET	NZ
+	LD	HL,(0FDA5h)
+	LD	A,(0FDDBh)
+	CP	0F7h
+	RET	NZ
+	LD	A,(0FDDCh)
+	CP	L
+	RET	NZ
+	LD	C,A
+	LD	HL,HOOKS
+	LD	B,L_HOOKS
+AR1:
+	LD	E,(HL)
+	INC	HL
+	LD	D,(HL)
+	INC	HL
+	LD	A,(DE)
+	CP	0F7h
+	JR	NZ,AR2
+	INC	DE
+	LD	A,(DE)
+	DEC	DE
+	CP	C
+	JR	NZ,AR2
+	LD	A,0C9h
+	LD	(DE),A
+AR2:
+	DJNZ	AR1
+	XOR	A
+	LD	(0F418h),A
+	RET
+HOOKS:	DW	0FDA4h,0FDE5h,0FDDBh,0FDE0h,0FDA9h,0FFB6h,0FF07h,0FDCCh,0FDC7h,0FF02h
+L_HOOKS	EQU	($-HOOKS)/2
+
+NEWH:	DB	0
+SLOT:	DB	0
+
+; Low bytes of the places in the block that hold a high address byte
+FIX:	DB	F0+2-BASE,F1+2-BASE,F2+2-BASE,F3+2-BASE
+L_FIX	EQU	$-FIX

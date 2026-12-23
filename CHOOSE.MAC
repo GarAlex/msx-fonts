@@ -1,0 +1,121 @@
+; RUS.COM - the parameters: RUS [font] [K]
+
+; Puts the font at FONT and the keyboard flag into the block
+CHOOSE:
+	LD	A,(ARGS+1)
+	CP	' '
+	RET	Z		;the Russian one is there already
+	LD	A,(ARG2)
+	SUB	'K'
+	JR	Z,CH1
+	LD	A,1
+CH1:
+	XOR	1
+	LD	(S+KBD-BASE),A
+
+	LD	HL,ARGS+1
+	LD	BC,11
+	LD	A,'?'
+	CPIR
+	JP	Z,HELP
+	LD	A,(ARGS+9)
+	CP	' '
+	JR	NZ,FROMFILE
+
+; One of the fonts in RUS.COM?
+	LD	HL,NAMES
+	LD	BC,L_NAMES*256	;B = names left, C = number of the font
+CH2:
+	PUSH	BC
+	PUSH	HL
+	LD	DE,ARGS+1
+	LD	B,8
+CH3:
+	LD	A,(DE)
+	CP	(HL)
+	JR	NZ,CH4
+	INC	HL
+	INC	DE
+	DJNZ	CH3
+CH4:
+	POP	HL
+	POP	BC
+	JR	Z,FOUND
+	LD	DE,8
+	ADD	HL,DE
+	INC	C
+	DJNZ	CH2
+	LD	HL,FNT
+	LD	DE,ARGS+9
+	LD	BC,3
+	LDIR
+
+FROMFILE:
+	LD	HL,ARGS
+	LD	BC,L_FONT+8
+	CALL	READ
+	JP	Z,HELP
+	LD	DE,BUFFER	;made with BSAVE? Then skip the header
+	LD	A,H
+	CP	L_FONT/256
+	JR	NZ,FF1
+	LD	A,L
+	CP	7
+	JR	NZ,FF1
+	LD	A,(DE)
+	CP	0FEh
+	JR	NZ,FF1
+	LD	L,0
+	LD	DE,BUFFER+7
+FF1:
+	PUSH	HL		;the last character may be missing
+	LD	BC,L_FONT-8
+	OR	A
+	SBC	HL,BC
+	JR	C,NOFONT
+	LD	BC,9
+	SBC	HL,BC
+	JR	NC,NOFONT
+	POP	BC
+	PUSH	DE
+	LD	HL,FONT+L_FONT-8
+	LD	DE,FONT+L_FONT-7
+	PUSH	BC
+	LD	(HL),0
+	LD	BC,7
+	LDIR
+	POP	BC
+	POP	HL
+	LD	DE,FONT
+	LDIR
+	RET
+
+; C = number of the font
+FOUND:
+	LD	A,C
+	OR	A
+	JR	Z,RUSSIAN
+	ADD	A,A
+	ADD	A,A
+	ADD	A,A
+	LD	H,A		;* L_FONT
+	LD	L,0
+	LD	DE,FONT
+	ADD	HL,DE
+	LD	BC,L_FONT
+	LDIR
+	RET
+RUSSIAN:
+	INC	A
+	LD	(S+KBD-BASE),A
+	RET
+
+NOFONT:
+	LD	DE,E_SIZE
+	JP	PRINT
+HELP:
+	LD	DE,E_HELP
+	JP	PRINT
+
+FNT:	DB	'FNT'
+E_SIZE:	DB	'A font file has 2048 bytes',0Dh,0Ah,'$'

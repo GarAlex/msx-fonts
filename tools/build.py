@@ -1,22 +1,42 @@
 #!/usr/bin/env python3
-"""Build an MSX .COM from a UTF-8 (or original KOI8-R) M80 source.
-usage: M80=/path/to/M80.COM tools/build.py [source.MAC] [output.COM]
+"""Build RUS.COM with all fonts, and a .BIN for BASIC for each font.
+usage: M80=/path/to/M80.COM tools/build.py			all, into build/
+       M80=/path/to/M80.COM tools/build.py MY.FNT MY.BIN [K]	your own font for BASIC. K: Russian keyboard too
 M80.COM is not included in this repository."""
-import os,shutil,subprocess,sys,tempfile
-here=os.path.dirname(os.path.abspath(__file__))
-src=sys.argv[1] if len(sys.argv)>1 else os.path.join(here,'..','DC.MAC')
-out=sys.argv[2] if len(sys.argv)>2 else os.path.join(here,'..','build','DC.COM')
-m80=os.environ.get('M80')
-if not m80:sys.exit('Set M80=/path/to/M80.COM')
-raw=open(src,'rb').read().rstrip(b'\x1a')
-try:text=raw.decode('utf-8')
-except UnicodeDecodeError:text=raw.decode('koi8-r')
-data=text.replace('\r\n','\n').replace('\n','\r\n').encode('koi8-r')+b'\x1a'
-with tempfile.TemporaryDirectory() as d:
-    shutil.copyfile(m80,os.path.join(d,'M80.COM'))
-    open(os.path.join(d,'SRC.MAC'),'wb').write(data)
-    p=subprocess.run([sys.executable,os.path.join(here,'cpm.py'),d,'M80.COM','SRC,SRC=SRC'],stdin=subprocess.DEVNULL,capture_output=True,text=True)
-    if p.returncode or 'No Fatal error' not in p.stdout:sys.exit('M80 failed:\n'+p.stdout+p.stderr)
-    os.makedirs(os.path.dirname(os.path.abspath(out)),exist_ok=True)
-    subprocess.run([sys.executable,os.path.join(here,'rel.py'),os.path.join(d,'SRC.REL'),out],check=True)
-print(out,os.path.getsize(out),'bytes')
+import glob,os,re,shutil,subprocess,sys,tempfile
+here=os.path.dirname(os.path.abspath(__file__));top=os.path.join(here,'..')
+BLOCK=256;KBD=4 # the resident code ends each program; its keyboard flag is behind the mark
+def assemble(src):
+    m80=os.environ.get('M80') or sys.exit('Set M80=/path/to/M80.COM')
+    with tempfile.TemporaryDirectory() as d:
+        shutil.copyfile(m80,os.path.join(d,'M80.COM'))
+        for f in glob.glob(os.path.join(top,'*.MAC')):
+            b=open(f,encoding='ascii').read().replace('\n','\r\n').encode()+b'\x1a'
+            open(os.path.join(d,os.path.basename(f)),'wb').write(b)
+        n=src[:-4];p=subprocess.run([sys.executable,os.path.join(here,'cpm.py'),d,'M80.COM','%s,%s=%s'%(n,n,n)],stdin=subprocess.DEVNULL,capture_output=True,text=True)
+        if p.returncode or 'No Fatal error' not in p.stdout:sys.exit('M80 failed on '+src+':\n'+p.stdout+p.stderr)
+        subprocess.run([sys.executable,os.path.join(here,'rel.py'),os.path.join(d,n+'.REL'),os.path.join(d,'o')],check=True)
+        b=open(os.path.join(d,'o'),'rb').read()
+    if b[-BLOCK:-BLOCK+4]!=b'RUS2':sys.exit(src+': the resident code is not at the end')
+    return b
+def font(f):
+    b=open(f,'rb').read()
+    if len(b)==2055 and b[0]==0xFE:b=b[7:]
+    if not 2040<=len(b)<=2048:sys.exit(f+': a font file has 2048 bytes')
+    return b.ljust(2048,b'\0')
+def basic(code,fnt,keyboard):
+    b=bytearray(code);b[-BLOCK+KBD]=keyboard;b+=fnt;w=lambda v:v.to_bytes(2,'little')
+    return b'\xfe'+w(0xA000)+w(0xA000+len(b)-1)+w(0xA000)+bytes(b)
+def write(out,b):
+    os.makedirs(os.path.dirname(os.path.abspath(out)),exist_ok=True);open(out,'wb').write(b);print(os.path.relpath(out),len(b),'bytes')
+if __name__=='__main__':
+    code=assemble('RUSBIN.MAC')
+    if len(sys.argv)>2:write(sys.argv[2],basic(code,font(sys.argv[1]),int(sys.argv[3:]==['K'])))
+    else:
+        com=assemble('RUS.MAC')
+        if com[-BLOCK:]!=code[-BLOCK:]:sys.exit('the resident code of the two programs differs')
+        if 0x100+len(com)+2048>0x4000:sys.exit('RUS.COM is too long, see BUFFER')
+        names=[n.strip() for n in re.findall(r"^\tDB\t'(.{8})'$",open(os.path.join(top,'FONTS.MAC')).read(),re.M)]
+        fonts={n:font(os.path.join(top,'fonts',n+'.FNT')) for n in names};print('fonts:',*names)
+        write(os.path.join(top,'build','RUS.COM'),com+b''.join(fonts.values()))
+        for n,f in fonts.items():write(os.path.join(top,'build',('RUS' if n=='RU' else n)+'.BIN'),basic(code,f,int(n=='RU')))
