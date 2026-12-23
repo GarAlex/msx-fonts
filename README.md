@@ -43,7 +43,10 @@ not been tested.
 
 ## TODO
 
-- `RUS MY.FNT`: load another font from the disk (2048 bytes, KOI-8)
+- A general loader, with the font and the keyboard of a country in a file, so programs
+  written for one country's MSX can be used on another: Russian, International, Japanese,
+  Brazilian and others. Then this repository gets a more general name.
+- Load only a font from the disk, `MY.FNT` (2048 bytes)
 - The font as editable text, to draw better letters. In SCREEN 0 only the left 6 of the 8
   dots are visible.
 - ъ also on the `\` key, as on the Russian Yamaha (now it is only on `]`)
