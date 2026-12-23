@@ -1,0 +1,44 @@
+# RUS: Cyrillic for MSX
+
+Russian (KOI-8) letters and a Russian keyboard for MSX machines whose ROM has other
+letters, such as Arabic or Japanese ones. No ROM is changed.
+
+- **`RUS.COM`**: run it once in MSX-DOS 1. It works in MSX-DOS, in the programs you
+  start and, if you then type `BASIC`, in BASIC too, until the next reset. It can be
+  started from `AUTOEXEC.BAT`.
+- **`RUS.BIN`**: for BASIC only: `BLOAD"RUS.BIN",R`, also from a program, which then goes
+  on. Like `CLEAR`, it erases the variables.
+
+The CODE key (KANA on Japanese machines) switches between Latin and Russian. The letters
+are placed as on a PC keyboard: Q W E R T Y gives й ц у к е н. CAPS and SHIFT work. There
+is no ё.
+
+## How it works
+
+The BIOS copies its letters to video memory from an address kept in RAM (CGPNT, F91Fh).
+RUS points it to its own font. `RUS.COM` lowers the top of memory, puts 256 bytes of code
+and the 2 KB font there, and starts `MSXDOS.SYS` again below it, so that file must be on
+the current drive. `RUS.BIN` does what `CLEAR n,address` does.
+
+On Arabic machines it also switches off the Arabic text handling of the ROM, as the ROM
+itself can do. On Japanese ones the Russian letters replace the kana.
+
+## Limits
+
+- MSX-DOS 2 is not supported.
+- Programs with their own font, or with another Russian encoding, do not change.
+- Programs and BASIC get about 2.5 to 3 KB less memory.
+- With [Double Computer](https://github.com/GarAlex/double_computer) it works in any
+  order. Started after `DC` or `DCV`, it changes only the computer it is started on.
+
+## Status
+
+Version 0.1, tested in openMSX only: with the ROMs of a Yamaha AX350II (Arabic), a
+Philips NMS 8250, a Sony HB-F900 and a Japanese MSX2+, under MSX-DOS 1.03 and 1.L3, with a
+Russian version of Logo. MSX1 has not been tested.
+
+## Files
+
+- `RUS.MAC`: the source of both programs, Z80 assembly for M80
+- `ALT.FNT`: the font, 1992 or earlier, author unknown
+- `build.sh`: `M80=/path/to/M80.COM ./build.sh` makes `build/RUS.COM` and `build/RUS.BIN`
