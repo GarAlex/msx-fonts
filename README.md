@@ -48,7 +48,10 @@ Russian version of Logo. MSX1 has not been tested.
 
 ## Font
 
-`YAMAHA.FNT` was read from the picture "Russian Font" on the
-[MSX font](https://www.msx.org/wiki/MSX_font) page of msx.org, not from a ROM. The letter
+![Character set of the Russian Yamaha](docs/MSX_font-RU.png)
+
+*Picture: [MSX font](https://www.msx.org/wiki/MSX_font), msx.org wiki*
+
+`YAMAHA.FNT` was read from this picture, not from a ROM. The letter
 shapes are Yamaha's. In six symbols (09, 0A, 0B, 0C, 0F and 18) the picture is uneven or
 shifted, so the standard MSX shapes are used there.
