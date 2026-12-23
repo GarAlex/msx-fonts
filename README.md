@@ -40,6 +40,7 @@ Russian version of Logo. MSX1 has not been tested.
 
 ## Files
 
+- `bin/RUS.COM`, `bin/RUS.BIN`: the compiled programs, ready to copy to a disk
 - `RUS.MAC`: the source of both programs, Z80 assembly for M80
 - `YAMAHA.FNT`: the font of the Russian Yamaha YIS-503IIIR and YIS-805/128R2, all 256
   characters, 8 bytes each
