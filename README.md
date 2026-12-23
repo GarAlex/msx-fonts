@@ -11,7 +11,8 @@ letters, such as Arabic or Japanese ones. No ROM is changed.
 
 The CODE key (KANA on Japanese machines) switches between Latin and Russian. The letters
 are placed as on a PC keyboard: Q W E R T Y gives й ц у к е н. CAPS and SHIFT work. There
-is no ё.
+is no ё. Code FF, where KOI-8 has capital Ъ, is a solid block, as in the Yamaha: the BIOS
+uses it for the cursor.
 
 ## How it works
 
@@ -40,5 +41,13 @@ Russian version of Logo. MSX1 has not been tested.
 ## Files
 
 - `RUS.MAC`: the source of both programs, Z80 assembly for M80
-- `ALT.FNT`: the font, 1992 or earlier, author unknown
+- `YAMAHA.FNT`: the font of the Russian Yamaha YIS-503IIIR and YIS-805/128R2, all 256
+  characters, 8 bytes each
 - `build.sh`: `M80=/path/to/M80.COM ./build.sh` makes `build/RUS.COM` and `build/RUS.BIN`
+
+## Font
+
+`YAMAHA.FNT` was read from the picture "Russian Font" on the
+[MSX font](https://www.msx.org/wiki/MSX_font) page of msx.org, not from a ROM. The letter
+shapes are Yamaha's. In six symbols (09, 0A, 0B, 0C, 0F and 18) the picture is uneven or
+shifted, so the standard MSX shapes are used there.
