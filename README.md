@@ -33,8 +33,8 @@ Arabic. These programs turn that off, together with the rest of the Arabic text 
 ### Russian
 
 The letters are placed as on a PC keyboard: Q W E R T Y gives й ц у к е н. CAPS and SHIFT
-work. There is no ё. Code FF, where KOI-8 has capital Ъ, is a solid block, as in the Yamaha: the BIOS
-uses it for the cursor.
+work. There is no ё. Code FF, where KOI-8 has capital Ъ, is a solid block, as in the
+Yamaha: the BIOS uses it for the cursor.
 
 ### Kana
 
@@ -65,8 +65,9 @@ its own BIOS does all this.
 - For BASIC, `tools/build.py MY.FNT MY.BIN` makes a `.BIN` from your own font; with
   `K` at the end it has the Russian keyboard.
 
-Arabic is not joined or written from right to left. On an Arabic machine, use its own ROM
-for Arabic.
+`FONT AR` is for reading, not for typing: it shows the text of programs made for Arabic
+machines. It does not join the letters or write from right to left. To type Arabic on an
+Arabic machine, start it without these programs.
 
 ## How it works
 
@@ -83,14 +84,14 @@ itself can do. On Japanese ones the Russian letters replace the kana.
 - MSX-DOS 2 is not supported.
 - Programs with their own font, or with another Russian encoding, do not change.
 - Programs and BASIC get about 2.5 to 3 KB less memory.
-- With Double Computer it works in any
+- With [Double Computer](https://github.com/GarAlex/msx-double-computer) it works in any
   order. Started after `DC` or `DCV`, it changes only the computer it is started on.
 
 ## Status
 
 Version 0.2 adds the other fonts, font files, `FONT.COM` and the kana keyboard. It has been
-tested in openMSX with the ROMs of the machines below, under MSX-DOS 1.03. On the real AX350II,
-`FONT RU` worked in an earlier build; the kana keyboard has not been tried on a real machine.
+tested in openMSX with the ROMs of the machines below, under MSX-DOS 1.03. `FONT.COM` also
+works on a real Yamaha AX350II.
 
 Version 0.1, Russian only: both programs work on a real Yamaha AX350II (Arabic), `RUS.COM`
 in MSX-DOS 1 with a Russian version of Logo, and `RUS.BIN` in BASIC.
