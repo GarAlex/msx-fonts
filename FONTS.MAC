@@ -10,15 +10,18 @@ NAMES:
 	DB	'BR      '
 	DB	'HOTBIT  '
 L_NAMES	EQU	($-NAMES)/8
+N_JP	EQU	3		;number of JP, it has the kana keyboard
 
 E_HELP:
 	DB	'FONT name    one of these fonts:',0Dh,0Ah
-	DB	'  RU         Russian, with keyboard',0Dh,0Ah
+	DB	'  RU         Russian',0Dh,0Ah
 	DB	'  INT        International',0Dh,0Ah
 	DB	'  DIN        German, 0 with a dot',0Dh,0Ah
-	DB	'  JP         Japanese',0Dh,0Ah
+	DB	'  JP         Japanese, kana',0Dh,0Ah
 	DB	'  AR         Arabic, Sakhr',0Dh,0Ah
 	DB	'  BR         Brazilian, Gradiente',0Dh,0Ah
 	DB	'  HOTBIT     Brazilian, Sharp',0Dh,0Ah
 	DB	'FONT file    font from file.FNT',0Dh,0Ah
-	DB	'FONT file K  Russian keyboard too',0Dh,0Ah,'$'
+	DB	'FONT name K  with Russian keyboard',0Dh,0Ah
+	DB	'Russian, kana: press CODE to switch',0Dh,0Ah
+	DB	'Other fonts: hold CODE + a letter',0Dh,0Ah,'$'

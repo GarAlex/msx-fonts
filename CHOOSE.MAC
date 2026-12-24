@@ -1,13 +1,16 @@
 ; FONT.COM - the parameters: FONT font [K]
 
-; Puts the font at FONT and the keyboard flag into the block
+; Puts the font at FONT, the keyboard flag and table into the block
 CHOOSE:
+	CALL	CHFONT
+	JP	SETKANA
+CHFONT:
 	LD	A,(ARGS+1)
 	CP	' '
 	JP	Z,HELP
 	LD	A,(ARG2)
 	SUB	'K'
-	JR	Z,CH1
+	JR	Z,CH1		;K = Russian
 	LD	A,1
 CH1:
 	XOR	1
@@ -72,12 +75,15 @@ FF1:
 	LD	BC,L_FONT-8
 	OR	A
 	SBC	HL,BC
-	JR	C,NOFONT
+	JP	C,NOFONT
 	LD	BC,9
 	SBC	HL,BC
-	JR	NC,NOFONT
+	JP	NC,NOFONT
 	POP	BC
 	PUSH	DE
+	PUSH	BC
+	CALL	RUSFNT
+	POP	BC
 	LD	HL,FONT+L_FONT-8
 	LD	DE,FONT+L_FONT-7
 	PUSH	BC
@@ -95,6 +101,13 @@ FOUND:
 	LD	A,C
 	OR	A
 	JR	Z,RUSSIAN
+	CP	N_JP
+	JR	NZ,FO1
+	LD	HL,S+KBD-BASE
+	BIT	0,(HL)
+	JR	NZ,FO1		;K
+	LD	(HL),2
+FO1:
 	ADD	A,A
 	ADD	A,A
 	ADD	A,A
@@ -109,6 +122,61 @@ RUSSIAN:			;it is at FONT already
 	INC	A
 	LD	(S+KBD-BASE),A
 	RET
+
+; Is the font at DE Russian? Then some of its KOI-8 letters look like its Latin ones
+RUSFNT:
+	LD	HL,PAIRS
+	LD	BC,L_PAIRS*256	;C = how many do
+RU1:
+	PUSH	BC
+	PUSH	HL
+	LD	A,(HL)
+	INC	HL
+	LD	L,(HL)
+	CALL	GLYPH
+	LD	B,H
+	LD	C,L
+	LD	L,A
+	CALL	GLYPH
+	PUSH	DE
+	LD	D,B
+	LD	E,C
+	LD	B,8
+RU2:
+	LD	A,(DE)
+	CP	(HL)
+	JR	NZ,RU3
+	INC	DE
+	INC	HL
+	DJNZ	RU2
+RU3:
+	POP	DE
+	POP	HL
+	POP	BC
+	JR	NZ,RU4
+	INC	C
+RU4:
+	INC	HL
+	INC	HL
+	DJNZ	RU1
+	LD	A,C
+	CP	3
+	RET	C
+	LD	A,1
+	LD	(S+KBD-BASE),A
+	RET
+; HL = place of character L
+GLYPH:
+	LD	H,0
+	ADD	HL,HL
+	ADD	HL,HL
+	ADD	HL,HL
+	ADD	HL,DE
+	RET
+PAIRS:	DB	0E1h,'A',0E5h,'E',0EBh,'K',0EDh,'M',0EEh,'H',0EFh,'O',0F2h,'P'
+	DB	0F3h,'C',0F4h,'T',0F7h,'B',0E8h,'X',0C1h,'a',0C5h,'e',0CFh,'o'
+	DB	0D2h,'p',0D3h,'c',0C8h,'x',0D5h,'y'
+L_PAIRS	EQU	($-PAIRS)/2
 
 NOFONT:
 	LD	DE,E_SIZE

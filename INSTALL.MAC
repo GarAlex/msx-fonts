@@ -20,6 +20,9 @@ FI1:
 ; Already in memory: HL = the block. Change its font and keyboard
 UPDATE:
 	DI
+	PUSH	HL
+	CALL	KEYBRD
+	POP	HL
 	LD	A,(S+KBD-BASE)
 	LD	L,KBD-BASE
 	LD	(HL),A
@@ -34,11 +37,10 @@ UPDATE:
 	XOR	80h
 	OUT	(0A1h),A
 UP1:
-	INC	H
-	LD	L,0
+	LD	L,TAB-BASE
 	EX	DE,HL
-	LD	HL,FONT
-	LD	BC,L_FONT
+	LD	HL,S+TAB-BASE	;the table, and the font behind it
+	LD	BC,L_BLOCK-(TAB-BASE)
 	LDIR
 
 ; Copy the font to video memory, if the screen shows text
@@ -59,8 +61,22 @@ SHOW:
 	LD	IY,(EXPTBL-1)
 	JP	CALSLT
 
+; A Japanese BIOS has its own kana switch: leave CODE to it
+KEYBRD:
+	LD	A,(S+KBD-BASE)
+	CP	2
+	RET	NZ
+	LD	A,(EXPTBL)
+	LD	HL,2Ch		;low half = keyboard, 0 = Japanese
+	CALL	RDSLT
+	AND	0Fh
+	RET	NZ
+	LD	(S+KBD-BASE),A
+	RET
+
 ; Put the block at NEWH*256, in the RAM of page 3. HL = its address on return
 INSTALL:
+	CALL	KEYBRD
 ; Slot of the page 3 RAM
 	IN	A,(0A8h)
 	RLCA
@@ -172,5 +188,5 @@ NEWH:	DB	0
 SLOT:	DB	0
 
 ; Low bytes of the places in the block that hold a high address byte
-FIX:	DB	F0+2-BASE,F1+2-BASE,F2+2-BASE,F3+2-BASE
+FIX:	DB	F0+2-BASE,F1+2-BASE,F2+2-BASE,F3+2-BASE,F4+2-BASE,F5+2-BASE
 L_FIX	EQU	$-FIX

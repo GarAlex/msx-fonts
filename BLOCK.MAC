@@ -1,5 +1,5 @@
-; The 256 bytes of code that stay in memory. The font follows them.
-; Assembled for BASE. FIX in INSTALL.MAC lists the addresses to adjust.
+; The 256 bytes that stay in memory: code, then the keyboard table. The font
+; follows them. Assembled for BASE. FIX in INSTALL.MAC lists the addresses to adjust.
 
 S	EQU	$
 FONT	EQU	S+L_BLOCK-L_FONT	;the font to install
@@ -7,8 +7,9 @@ FONT	EQU	S+L_BLOCK-L_FONT	;the font to install
 	.dephase
 	.phase	BASE
 
-MARK:	DB	'RUS2'
-KBD:	DB	1		;0 = no Russian keyboard, only the font
+MARK:	DB	'RUS3'
+; What CODE switches on: 1 = Russian, 2 = kana, 0 = nothing, CODE works as in the BIOS
+KBD:	DB	1
 
 ; A = key number, from the interrupt routine
 KEY:
@@ -18,39 +19,56 @@ KEY:
 F0:	LD	A,(KBD)
 	OR	A
 	JR	Z,PASS
+	LD	B,A
 	LD	A,C
 	CP	52		;CODE
+F3:	JP	Z,CODE
+	CP	48
+	JR	NC,PASS
 F1:	LD	A,(LANG)
-	JR	Z,SWITCH
 	OR	A
 	JR	Z,PASS
 	LD	A,(NEWKEY6)
-	LD	B,A
 	AND	6		;CTRL or GRAPH pressed?
 	CP	6
 	JR	NZ,PASS
-	LD	A,C
-	SUB	13
-	CP	L_TAB
-	JR	NC,PASS
 F2:	LD	HL,TAB
-	ADD	A,L
+	LD	A,L
+	ADD	A,C
 	LD	L,A
+	DEC	B
+	LD	A,(NEWKEY6)
+	JR	NZ,KATA
+	LD	B,A
 	LD	A,(HL)
 	OR	A
 	JR	Z,PASS
 	LD	C,A
 	LD	A,(CAPST)
-	OR	A
-	LD	A,B
-	JR	Z,NOCAPS
-	CPL
-NOCAPS:
-	RRCA
+	XOR	B		;0 or 0FFh
+	RRCA			;C = small letter
 	LD	A,C
-	JR	C,SMALL
+	JR	C,PUT
 	ADD	A,20h		;KOI-8: capitals follow small letters
-SMALL:
+	JR	PUT
+KATA:
+	RRCA
+	JR	C,KA1		;no SHIFT
+	LD	BC,48
+	ADD	HL,BC
+KA1:
+	LD	A,(CAPST)
+	OR	A
+	LD	A,(HL)
+	JR	NZ,PUT		;CAPS: katakana
+	CP	0A6h
+	JR	C,PUT
+	CP	0B0h
+	JR	Z,PUT
+	CP	0DEh
+	JR	NC,PUT
+	XOR	20h		;hiragana
+PUT:
 	LD	HL,(PUTPNT)
 	LD	(HL),A
 	INC	HL
@@ -68,15 +86,6 @@ DONE:
 	POP	HL
 	LD	A,49		;the BIOS ignores this one
 	RET
-SWITCH:
-	CPL
-F3:	LD	(LANG),A
-	LD	A,15		;KANA lamp
-	OUT	(0A0h),A
-	IN	A,(0A2h)
-	XOR	80h
-	OUT	(0A1h),A
-	JR	DONE
 PASS:
 	LD	A,C
 	POP	BC
@@ -84,13 +93,30 @@ PASS:
 OLDKEY:
 	DS	5,0C9h
 
+CODE:
+	LD	A,(REPCNT)
+	CP	8
+	JR	C,DONE		;only repeated, still held down
+F4:	LD	A,(LANG)
+	CPL
+F5:	LD	(LANG),A
+	LD	A,15		;KANA lamp
+	OUT	(0A0h),A
+	IN	A,(0A2h)
+	XOR	80h
+	OUT	(0A1h),A
+	JR	DONE
+
 LANG:	DB	0
 
-; Keys 13-47 by place, like a PC keyboard:  [ ] ; ' ` , . / (dead) A-Z
-TAB:	DB	0C8h,0DFh,0D6h,0DCh,0,0C2h,0C0h,0,0
+; Keys 0-47. Russian: 13-47 by place, like a PC keyboard:
+; [ ] ; ' ` , . / (dead) A-Z
+TAB:	DB	0,0,0,0,0,0,0,0,0,0,0,0,0
+	DB	0C8h,0DFh,0D6h,0DCh,0,0C2h,0C0h,0,0
 	DB	0C6h,0C9h,0D3h,0D7h,0D5h,0C1h,0D0h,0D2h,0DBh,0CFh,0CCh,0C4h,0D8h
 	DB	0D4h,0DDh,0DAh,0CAh,0CBh,0D9h,0C5h,0C7h,0CDh,0C3h,0DEh,0CEh,0D1h
-L_TAB	EQU	$-TAB
+L_TAB	EQU	96
+	DS	TAB+L_TAB-$
 
 	IF	$ GT BASE+100h
 	.ERROR TOO LONG

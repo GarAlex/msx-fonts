@@ -15,6 +15,7 @@ GETPNT		EQU	0F3FAh
 KEYBUF		EQU	0FBF0h
 KEYEND		EQU	0FC18h
 NEWKEY6		EQU	0FBEBh	;bits 0-2: SHIFT, CTRL, GRAPH, 0 = pressed
+REPCNT		EQU	0F3F7h	;key repeat: 1 or 2 = repeated now
 CAPST		EQU	0FCABh
 HIMEM		EQU	0FC4Ah
 EXPTBL		EQU	0FCC1h
@@ -30,6 +31,7 @@ NOMEM		EQU	6275h	; Out of memory
 RG4SAV		EQU	0F3E3h	;font address in VRAM / 800h
 SSLOT		EQU	0FFFFh
 CALSLT		EQU	001Ch
+RDSLT		EQU	000Ch
 LDIRVM		EQU	005Ch
 ARGS		EQU	005Ch		;MSX-DOS: first parameter as a file name
 ARG2		EQU	006Dh		;second one

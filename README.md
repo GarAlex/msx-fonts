@@ -13,12 +13,34 @@ font from a file. No ROM is changed.
   also from a program, which then goes on. Like `CLEAR`, it erases the variables, but only
   the first time.
 
-## Russian keyboard
+## The CODE key
 
-The CODE key (KANA on Japanese machines) switches between Latin and Russian. The letters
-are placed as on a PC keyboard: Q W E R T Y gives й ц у к е н. CAPS and SHIFT work. There
-is no ё. Code FF, where KOI-8 has capital Ъ, is a solid block, as in the Yamaha: the BIOS
+How to type the letters depends on the font:
+
+| Font | CODE key (KANA on Japanese machines) |
+|---|---|
+| `RUS`, `FONT RU`, and font files with Russian letters | Press it **once** to switch to Russian, and once more to switch back. |
+| `FONT JP` | Press it **once** to switch to kana, and once more to switch back. |
+| All other fonts | **Hold it down**, like SHIFT, and press a letter: CODE+A gives ä, CODE+U é, CODE+N ñ. |
+
+The keyboard lamp for this key is on while Russian or kana is on.
+
+Holding CODE is how a European MSX works; the symbols come from the BIOS of the machine, not
+from these programs. The other fonts draw some of the codes differently, so with `BR`,
+`HOTBIT` and `AR` you may see another symbol. On an Arabic machine, CODE normally switches to
+Arabic. These programs turn that off, together with the rest of the Arabic text handling.
+
+### Russian
+
+The letters are placed as on a PC keyboard: Q W E R T Y gives й ц у к е н. CAPS and SHIFT
+work. There is no ё. Code FF, where KOI-8 has capital Ъ, is a solid block, as in the Yamaha: the BIOS
 uses it for the cursor.
+
+### Kana
+
+The keys are those of a Japanese (JIS) MSX: 3 E 4 5 6 give あ い う え お. SHIFT gives the small
+kana and the punctuation. You get hiragana, or katakana with CAPS on. On a Japanese machine
+its own BIOS does all this.
 
 ## Fonts
 
@@ -27,7 +49,7 @@ uses it for the cursor.
 | `RUS` or `FONT RU` | Russian, with the Russian keyboard | `RUS.BIN` |
 | `FONT INT` | International | `INT.BIN` |
 | `FONT DIN` | German: International, but 0 with a dot | `DIN.BIN` |
-| `FONT JP` | Japanese | `JP.BIN` |
+| `FONT JP` | Japanese, with a kana keyboard | `JP.BIN` |
 | `FONT AR` | Arabic (Sakhr AX-170) | `AR.BIN` |
 | `FONT BR` | Brazilian (Gradiente) | `BR.BIN` |
 | `FONT HOTBIT` | Brazilian (Sharp/Epcom Hotbit, version 1.2) | `HOTBIT.BIN` |
@@ -36,22 +58,23 @@ uses it for the cursor.
 - `FONT` alone shows this list.
 - A font file has 2048 bytes: 256 characters, 8 bytes each. A file made with `BSAVE` works
   too. Give the full name if it does not end in `.FNT`: `FONT B:MY.DAT`.
-- Only the Russian font comes with the Russian keyboard. For another KOI-8 font add `K`:
-  `FONT MY K`.
+- A font file with KOI-8 letters gets the Russian keyboard by itself: the program looks
+  whether at least 3 Russian letters, such as А, К or М, look the same as the Latin ones. If
+  that fails, add `K`: `FONT MY K`.
 - Started again, `RUS` and `FONT` change the font at once, without a restart. The `.BIN`
   files do the same in BASIC.
-- For BASIC, `tools/build.py MY.FNT MY.BIN` makes a `.BIN` from your own font; with `K` at
-  the end the Russian keyboard is on.
+- For BASIC, `tools/build.py MY.FNT MY.BIN` makes a `.BIN` from your own font, with
+  the same rule for the Russian keyboard.
 
-Only the letters change. The other fonts have no keyboard of their own, and Arabic is not
-joined or written from right to left. On an Arabic machine, use its own ROM for Arabic.
+Arabic is not joined or written from right to left. On an Arabic machine, use its own ROM
+for Arabic.
 
 ## How it works
 
 The BIOS copies its letters to video memory from an address kept in RAM (CGPNT, F91Fh).
-These programs point it to their own font. `RUS.COM` and `FONT.COM` lower the top of memory, put 256 bytes of code
-and the chosen 2 KB font there, and start `MSXDOS.SYS` again below it, so that file must be on
-the current drive. A `.BIN` does what `CLEAR n,address` does.
+These programs point it to their own font. `RUS.COM` and `FONT.COM` lower the top of
+memory, put 256 bytes of code and the chosen 2 KB font there, and start `MSXDOS.SYS` again
+below it, so that file must be on the current drive. A `.BIN` does what `CLEAR n,address` does.
 
 On Arabic machines it also switches off the Arabic text handling of the ROM, as the ROM
 itself can do. On Japanese ones the Russian letters replace the kana.
@@ -66,8 +89,9 @@ itself can do. On Japanese ones the Russian letters replace the kana.
 
 ## Status
 
-Version 0.2 adds the other fonts, font files and `FONT.COM`. It has been tested in openMSX only, with
-the ROMs of the machines below, under MSX-DOS 1.03.
+Version 0.2 adds the other fonts, font files, `FONT.COM` and the kana keyboard. It has been
+tested in openMSX with the ROMs of the machines below, under MSX-DOS 1.03. On the real AX350II,
+`FONT RU` worked in an earlier build; the kana keyboard has not been tried on a real machine.
 
 Version 0.1, Russian only: both programs work on a real Yamaha AX350II (Arabic), `RUS.COM`
 in MSX-DOS 1 with a Russian version of Logo, and `RUS.BIN` in BASIC.
@@ -78,7 +102,6 @@ not been tested.
 
 ## TODO
 
-- The keyboards of the other countries
 - The Thai and Korean fonts
 - The font as editable text, to draw better letters. In SCREEN 0 only the left 6 of the 8
   dots are visible.
@@ -90,6 +113,7 @@ not been tested.
 - `fonts/`: the fonts, 256 characters, 8 bytes each
 - `RUS.MAC`: the source of `RUS.COM`, Z80 assembly for M80
 - `FONT.MAC`, `CHOOSE.MAC`, `FONTS.MAC`: `FONT.COM`, its parameters, and the list of fonts
+- `KANA.MAC`: the kana keyboard
 - `BASIC.MAC`: the `.BIN` files
 - `DOS.MAC`: the MSX-DOS part of both `.COM` programs
 - `INSTALL.MAC`, `BLOCK.MAC`, `DEFS.MAC`: used by all: installation, the code that stays in

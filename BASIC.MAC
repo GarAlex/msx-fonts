@@ -1,4 +1,4 @@
-; RUS.BIN and the other .BIN files - a font for BASIC, RUS.BIN with the keyboard:
+; RUS.BIN and the other .BIN files - a font for BASIC, with its keyboard:
 ; BLOAD"RUS.BIN",R. The build puts the font behind this program, one file per font.
 
 	INCLUDE	DEFS.MAC
@@ -6,6 +6,7 @@
 	.z80
 	.phase	0A000h
 
+	CALL	SETKANA
 	CALL	FINDUS
 	JR	NZ,NEW
 	CALL	UPDATE
@@ -76,6 +77,7 @@ TEXT:	DW	0
 DISK:	DB	0
 
 	INCLUDE	INSTALL.MAC
+	INCLUDE	KANA.MAC
 	INCLUDE	BLOCK.MAC
 
 	END
