@@ -19,7 +19,7 @@ How to type the letters depends on the font:
 
 | Font | CODE key (KANA on Japanese machines) |
 |---|---|
-| `RUS`, `FONT RU`, and font files with Russian letters | Press it **once** to switch to Russian, and once more to switch back. |
+| `RUS`, `FONT RU`, and any font with `K`, such as `FONT MY K` | Press it **once** to switch to Russian, and once more to switch back. |
 | `FONT JP` | Press it **once** to switch to kana, and once more to switch back. |
 | All other fonts | **Hold it down**, like SHIFT, and press a letter: CODE+A gives ä, CODE+U é, CODE+N ñ. |
 
@@ -58,13 +58,12 @@ its own BIOS does all this.
 - `FONT` alone shows this list.
 - A font file has 2048 bytes: 256 characters, 8 bytes each. A file made with `BSAVE` works
   too. Give the full name if it does not end in `.FNT`: `FONT B:MY.DAT`.
-- A font file with KOI-8 letters gets the Russian keyboard by itself: the program looks
-  whether at least 3 Russian letters, such as А, К or М, look the same as the Latin ones. If
-  that fails, add `K`: `FONT MY K`.
+- A font file changes only the letters. If it is a Russian (KOI-8) font, add `K` for the
+  Russian keyboard: `FONT MY K`.
 - Started again, `RUS` and `FONT` change the font at once, without a restart. The `.BIN`
   files do the same in BASIC.
-- For BASIC, `tools/build.py MY.FNT MY.BIN` makes a `.BIN` from your own font, with
-  the same rule for the Russian keyboard.
+- For BASIC, `tools/build.py MY.FNT MY.BIN` makes a `.BIN` from your own font; with
+  `K` at the end it has the Russian keyboard.
 
 Arabic is not joined or written from right to left. On an Arabic machine, use its own ROM
 for Arabic.
